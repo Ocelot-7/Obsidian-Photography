@@ -63,6 +63,8 @@
       <span class="tabs" role="tablist">
         <button role="tab" data-tab="series" aria-selected="true" data-fr="Travaux">Works</button>
         <button role="tab" data-tab="colors" aria-selected="false" data-fr="Couleurs 色">Colors 色</button>
+        <button role="tab" data-tab="vietnam" aria-selected="false">Vietnam Việt Nam</button>
+        <button role="tab" data-tab="festival" aria-selected="false">Festival 祭</button>
       </span>
       <span id="cat-count"></span>
     </div>
@@ -70,6 +72,7 @@
       <ul class="cat-list" id="cat-list"></ul>
       <div class="cat-preview" id="cat-preview"></div>
     </div>
+    <div class="cat-strip" id="cat-strip"></div>
   </section>
 
   <section class="block">
@@ -168,14 +171,75 @@ const TABS = {
   series: { items: SERIES, count: (n) => tr(`${n} series`, `${n} séries`) },
   // couleurs : au survol, toute la page prend la couleur (mêmes teintes que les pages Couleurs)
   colors: { items: COLORS, count: (n) => tr(`${n} colors`, `${n} couleurs`), tint: true },
+  // Vietnam et festival : toute la page prend leur couleur tant que l'onglet est ouvert
+  vietnam: { items: VIETNAM, count: (n) => tr(`${n} series`, `${n} séries`), color: true },
+  festival: { items: FESTIVAL, count: (n) => tr(`${n} series`, `${n} séries`), color: true },
 };
+
+// ─── BANDE DE 10 PHOTOS — celles de la série survolée, sous la liste ───────
+// 10 photos par série, tirées au hasard au chargement de la page : les mêmes en repassant
+// sur une série, d'autres à la prochaine visite.
+const catStrip = document.getElementById("cat-strip");
+const stripPhotos = new Map();   // série → ses 10 photos pour cette visite
+// grande image de droite pour une miniature (créée au premier survol, puis réutilisée)
+const stripPreviews = new Map();   // identifiant → <img> dans l'aperçu
+function showInPreview(entry) {
+  const id = resolveId(entry);
+  let img = stripPreviews.get(id);
+  if (!img || img.parentNode !== catPreview) {
+    img = document.createElement("img");
+    img.alt = "";
+    img.sizes = "40vw";
+    img.srcset = srcset(entry);
+    img.src = url(1200, entry);
+    catPreview.append(img);
+    stripPreviews.set(id, img);
+    void img.offsetWidth;   // laisse le navigateur poser l'état de départ, pour que le fondu ait lieu
+  }
+  catPreview.querySelectorAll("img.active").forEach((el) => el !== img && el.classList.remove("active"));
+  img.classList.add("active");
+}
+
+function showStrip(c) {
+  if (!canHover) return;
+  const strip = document.createElement("div");
+  strip.className = "strip";
+  if (!stripPhotos.has(c.key)) stripPhotos.set(c.key, pick(unique(photos[c.key] || []), 10));
+  stripPhotos.get(c.key).forEach((entry, i) => {
+    const a = document.createElement("a");
+    a.href = photoHref(entry, c.key);
+    a.style.setProperty("--i", i);
+    const img = document.createElement("img");
+    img.alt = entryAlt(entry, `${fullName(c)} ${c.jp}`);
+    img.loading = "lazy";
+    img.sizes = "10vw";
+    img.srcset = WIDTHS.slice(0, 3).map((w) => `${url(w, entry)} ${w}w`).join(", ");
+    img.src = url(500, entry);
+    a.append(img);
+    // survol d'une miniature : elle s'affiche en grand à droite, à la place de la couverture
+    a.addEventListener("mouseenter", () => showInPreview(entry));
+    a.addEventListener("focus", () => showInPreview(entry));
+    strip.append(a);
+  });
+  // l'ancienne bande s'efface pendant que la nouvelle apparaît, puis elle est retirée
+  catStrip.querySelectorAll(".strip").forEach((old) => {
+    old.classList.remove("active");
+    setTimeout(() => old.remove(), 600);
+  });
+  catStrip.append(strip);
+  void strip.offsetWidth;
+  strip.classList.add("active");
+}
 
 function showTab(name) {
   const tab = TABS[name];
   document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
   catList.replaceChildren();
   catPreview.replaceChildren();
+  catStrip.replaceChildren();
   delete document.body.dataset.tint;
+  if (tab.color) document.body.dataset.tab = name;
+  else delete document.body.dataset.tab;
 
   const items = tab.items.filter((c) => (photos[c.key] || []).length);
   items.forEach((c, i) => {
@@ -205,11 +269,17 @@ function showTab(name) {
       preview.classList.add("active");
       link.classList.add("current");
       if (tab.tint && canHover) document.body.dataset.tint = c.key;
+      showStrip(c);
     };
-    link.addEventListener("mouseenter", activate);
+    // petit délai au survol : en descendant vers la bande de photos, on ne change pas
+    // de série en passant au-dessus des noms suivants
+    let timer;
+    link.addEventListener("mouseenter", () => { timer = setTimeout(activate, 140); });
+    link.addEventListener("mouseleave", () => clearTimeout(timer));
     link.addEventListener("focus", activate);
     catList.append(li);
   });
+  if (items[0]) showStrip(items[0]);
   catCount.innerHTML = tab.count(items.length);
   applyLang(document.getElementById("travaux"));
 }
@@ -229,10 +299,11 @@ chosen.forEach(({ entry, cat }, i) => {
   fig.className = "reveal";
   fig.innerHTML = `<a href="${photoHref(entry, cat.key)}"><img loading="lazy"
       sizes="(max-width: 760px) 100vw, 60vw" srcset="${srcset(entry)}" src="${url(1600, entry)}"></a>
-    <figcaption class="label"><span>${pad(i + 1)}</span><a href="${cat.href}">${cat.name} ${cat.jp}</a></figcaption>`;
-  fig.querySelector("img").alt = entryAlt(entry, `${cat.name} ${cat.jp}`);
+    <figcaption class="label"><span>${pad(i + 1)}</span><a href="${cat.href}">${fullNameHTML(cat)} ${cat.jp}</a></figcaption>`;
+  fig.querySelector("img").alt = entryAlt(entry, `${fullName(cat)} ${cat.jp}`);
   selection.append(fig);
 });
+applyLang(selection);
 observeReveals(selection);
 </script>
 </body>

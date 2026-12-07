@@ -12,6 +12,14 @@
   document.getElementById("series-count").textContent =
     `${list.length} image${list.length > 1 ? "s" : ""}`;
 
+  // catégorie d'un lieu (Vietnam, festival) : le lieu en surtitre, le nom traduit en titre
+  const placeEl = document.getElementById("series-place");
+  const titleEl = document.querySelector(".series-title");
+  if (series.place && placeEl) placeEl.innerHTML = `${nameHTML(series.place)} ${series.place.jp}`;
+  // titre traduit d'après js/site.js (toutes les séries)
+  if (titleEl) titleEl.innerHTML = `${nameHTML(series)}<span class="jp">${series.jp}</span>`;
+  applyLang(document.querySelector(".page"));
+
   // chaque photo : <figure> avec son lien et son petit numéro en dessous (comme sur l'accueil)
   const figures = list.map((entry, i) => {
     const fig = document.createElement("figure");
@@ -22,7 +30,7 @@
     cap.textContent = pad(i + 1);
 
     const img = document.createElement("img");
-    img.alt = entryAlt(entry, `${series.name} ${series.jp} — photo ${i + 1}`);
+    img.alt = entryAlt(entry, `${fullName(series)} ${series.jp} — photo ${i + 1}`);
     img.loading = "lazy";
     img.decoding = "async";
     img.sizes = "(max-width: 760px) 100vw, 60vw";
@@ -59,11 +67,11 @@
   narrow.addEventListener("change", layout);
   layout();
 
-  // série suivante, en boucle dans son groupe (séries ou couleurs)
-  const group = SERIES.includes(series) ? SERIES : COLORS;
+  // série suivante, en boucle dans son groupe (séries, couleurs, Vietnam, festival)
+  const group = GROUPS.find((g) => g.includes(series)) || COLORS;
   const next = group[(group.indexOf(series) + 1) % group.length];
   const nextEl = document.getElementById("series-next");
   nextEl.innerHTML =
-    `<span class="label" data-fr="Série suivante">Next series</span><a href="${next.href}">${nameHTML(next)}<span class="jp">${next.jp}</span> →</a>`;
+    `<span class="label" data-fr="Série suivante">Next series</span><a href="${next.href}">${fullNameHTML(next)}<span class="jp">${next.jp}</span> →</a>`;
   applyLang(nextEl);
 })();

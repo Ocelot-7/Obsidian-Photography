@@ -109,6 +109,28 @@ body[data-tint="orange"] {
   --filet: rgba(46, 23, 5, .4);
 }
 
+/* ─── VIETNAM ET FESTIVAL — leur onglet de l'accueil et leurs pages ont leur propre fond ── */
+body[data-tab="vietnam"],
+body[data-series^="vietnam-"] {
+  --bg: rgb(203, 224, 199);
+  --fg: #1d2b21;
+  --muted: #5a715f;
+  --line: rgba(29, 43, 33, .18);
+  --accent: #2f6a45;
+  --seal: #2f6a45;
+  --filet: rgba(29, 43, 33, .3);
+}
+body[data-tab="festival"],
+body[data-series^="maiwai-"] {
+  --bg: rgb(27, 14, 40);
+  --fg: #f1e9f6;
+  --muted: #a993bd;
+  --line: rgba(241, 233, 246, .16);
+  --accent: #e58ad0;
+  --seal: #e58ad0;
+  --filet: rgba(229, 138, 208, .45);
+}
+
 /* ─── BASE ───────────────────────────────────────────────────────────────── */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
@@ -276,7 +298,9 @@ section.block { padding-top: clamp(80px, 14vh, 170px); }
 .block-head a:hover { color: var(--fg); }
 
 /* onglets Works / Colors de l'accueil */
-.tabs { display: flex; gap: clamp(18px, 3vw, 36px); }
+.tabs { display: flex; flex-wrap: wrap; gap: 10px clamp(18px, 3vw, 36px); }
+.block-head { gap: 16px; }
+.block-head #cat-count { white-space: nowrap; }
 .tabs button { font: inherit; letter-spacing: inherit; text-transform: inherit; padding-bottom: 4px; border-bottom: 1px solid transparent; transition: color .25s, border-color .25s; }
 .tabs button:hover { color: var(--fg); }
 .tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); }
@@ -328,6 +352,32 @@ main.page { padding-top: clamp(110px, 18vh, 180px); }
 }
 .cat-preview img.active { opacity: 1; transform: none; }
 
+/* bande de 10 photos sous la liste : celles de la série survolée (une bande par série, superposées) */
+.cat-strip { display: grid; margin-top: clamp(28px, 5vh, 56px); }
+.cat-strip .strip {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: clamp(6px, 1vw, 14px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .5s ease, visibility .5s;
+}
+.cat-strip .strip.active { opacity: 1; visibility: visible; }
+.cat-strip a {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: calc(var(--radius) * .6);
+  background: var(--line);
+  box-shadow: 0 0 0 2px var(--filet);
+}
+.cat-strip img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease, opacity .4s; }
+.cat-strip a:hover img { transform: scale(1.06); }
+.cat-strip .strip.active img { animation: strip-in .6s ease both; }
+.cat-strip .strip.active a:nth-child(n) img { animation-delay: calc(var(--i) * 35ms); }
+@keyframes strip-in { from { opacity: 0; transform: translateY(8px); } }
+
 /* ─── SÉLECTION (accueil) ────────────────────────────────────────────────── */
 .selection {
   display: grid;
@@ -348,7 +398,7 @@ main.page { padding-top: clamp(110px, 18vh, 180px); }
 
 /* ─── PAGE SÉRIE ─────────────────────────────────────────────────────────── */
 .series-title { font-weight: 300; font-size: clamp(48px, 9vw, 130px); line-height: 1; }
-.series-title .jp { font-size: .38em; color: var(--muted); margin-left: .35em; }
+.series-title .jp { font-size: .38em; color: var(--muted); margin-left: .35em; white-space: nowrap; display: inline-block; }
 /* rythme éditorial : une grande, deux, trois — dans une ligne, toutes les photos ont la même hauteur */
 .grid {
   --gap: clamp(12px, 1.6vw, 24px);
@@ -494,7 +544,7 @@ footer.foot {
   .panel { grid-template-columns: 1fr; align-items: start; }
   .intro-row { flex-direction: column-reverse; }
   .cats { grid-template-columns: 1fr; }
-  .cat-preview { display: none; }
+  .cat-preview, .cat-strip { display: none; }
   .cat-list a { align-items: center; gap: 14px; }
   .cat-list .thumb { display: block; width: 54px; height: 54px; object-fit: cover; border-radius: 10px; }
   .cat-list .num { display: none; }

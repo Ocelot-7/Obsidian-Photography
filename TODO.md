@@ -25,6 +25,10 @@ En local : `python3 tools/admin-server.py 8431`, puis `http://localhost:8431/` (
 
 - [x] Site renommé « Ashtar Photography » (logo, titres, balises de partage, données structurées, sitemap)
 
+- [x] Vietnam (Black & White, People, Nature & Monuments) et Maiwai Festival (Black & White, Color) : photos envoyées avec `tools/upload-cloudinary.py`, un onglet chacun sur l'accueil, une section dans le menu, une page par catégorie
+- [ ] Vietnam / Maiwai : choisir les couvertures et masquer les doublons dans `admin.html`
+- [ ] Vietnam / Maiwai : relire les noms (« People » = « Portraits & Rue » en français, 越南, 祭, 自然) et les descriptions des pages
+
 ## À décider (Thomas)
 
 - [ ] Renommer le compte Instagram (`@obsidian_photography_`) pour qu'il porte le même nom que le site, puis mettre à jour le lien

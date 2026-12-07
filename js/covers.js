@@ -257,7 +257,8 @@ const COVERS = {
       "street_art_night"
     ],
     "people": [
-      "IMGL1262-2_vperob"
+      "IMGL1262-2_vperob",
+      "man_in_leather_jacket_outdoors"
     ]
   }
 };

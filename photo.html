@@ -51,7 +51,7 @@ const series = findSeries(key);
 
 const photoEl = document.getElementById("photo");
 const back = document.getElementById("back");
-if (series) { back.href = series.href; back.innerHTML = `← ${nameHTML(series)} ${series.jp}`; applyLang(back); }
+if (series) { back.href = series.href; back.innerHTML = `← ${fullNameHTML(series)} ${series.jp}`; applyLang(back); }
 
 function show() {
   const entry = list[index];
@@ -60,7 +60,7 @@ function show() {
   photoEl.sizes = "92vw";
   photoEl.srcset = srcset(entry);
   photoEl.src = url(2000, entry);
-  const name = series ? `${series.name} ${series.jp}` : "Ashtar Photography";
+  const name = series ? `${fullName(series)} ${series.jp}` : "Ashtar Photography";
   photoEl.alt = entryAlt(entry, `${name} — photo ${index + 1}`);
   document.getElementById("cap").textContent = entryAlt(entry, "");
   document.getElementById("count").textContent = `${pad(index + 1)} / ${pad(list.length)}`;

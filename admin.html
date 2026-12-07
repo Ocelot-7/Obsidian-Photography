@@ -106,7 +106,7 @@ const hiddenIn = (key) => state.hidden[key] || [];
 // toutes les photos du site, regroupées par série (pour l'accueil, on choisit parmi tout)
 // (sans les photos masquées de chaque série)
 const groupsAll = () => ALL_SERIES.map((s) => ({
-  title: `${s.name} ${s.jp}`,
+  title: `${fullName(s)} ${s.jp}`,
   entries: unique(photos[s.key] || []).filter((e) => !hiddenIn(s.key).includes(resolveId(e))),
 }));
 
@@ -119,7 +119,9 @@ const TARGETS = [
     hint: "Tes photos préférées pour la section « Selection » de l'accueil. À chaque visite, le site en affiche 25 tirées au hasard parmi celles choisies ici.",
     get: () => state.selection, set: (ids) => { state.selection = ids; }, groups: groupsAll },
   ...ALL_SERIES.map((s) => ({
-    id: s.key, series: s.key, group: SERIES.includes(s) ? "Couvertures des séries" : "Couvertures des couleurs", label: `${s.name} ${s.jp}`,
+    id: s.key, series: s.key,
+    group: SERIES.includes(s) ? "Couvertures des séries" : s.place ? `Couvertures — ${s.place.fr || s.place.name}` : "Couvertures des couleurs",
+    label: `${s.name} ${s.jp}`,
     hint: "Les photos de couverture de cette série. Si tu en choisis plusieurs, le site en affiche une au hasard à chaque visite. La croix dans le coin d'une photo la masque du site (doublon, photo en trop) ; elle reste ici, grisée, et la flèche la remet.",
     get: () => state.series[s.key] || [],
     set: (ids) => { if (ids.length) state.series[s.key] = ids; else delete state.series[s.key]; },
