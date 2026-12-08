@@ -204,7 +204,14 @@ function showStrip(c) {
   if (!canHover) return;
   const strip = document.createElement("div");
   strip.className = "strip";
-  if (!stripPhotos.has(c.key)) stripPhotos.set(c.key, pick(unique(photos[c.key] || []), 10));
+  if (!stripPhotos.has(c.key)) {
+    // les photos « toujours affichées » (admin) d'abord, complétées au hasard, puis tout est mélangé
+    const all = unique(photos[c.key] || []);
+    const pinnedIds = (covers().pinned || {})[c.key] || [];
+    const chosen = pick(all.filter((e) => pinnedIds.includes(resolveId(e))), 10);
+    const rest = pick(all.filter((e) => !chosen.includes(e) && !pinnedIds.includes(resolveId(e))), 10 - chosen.length);
+    stripPhotos.set(c.key, pick([...chosen, ...rest], 10));
+  }
   stripPhotos.get(c.key).forEach((entry, i) => {
     const a = document.createElement("a");
     a.href = photoHref(entry, c.key);

@@ -4,6 +4,8 @@
 //   home      : diaporama plein écran de l'accueil, dans cet ordre
 //   selection : photos de la section « Selection » de l'accueil, dans cet ordre
 //   series    : couvertures par série (l'aperçu de la série en tire une au hasard)
+//   pinned    : photos toujours affichées, par série (en haut de la page de série
+//               et toujours dans la rangée de miniatures de l'accueil)
 //   hidden    : photos masquées, par série (elles restent dans photos.js)
 
 const COVERS = {
@@ -148,13 +150,21 @@ const COVERS = {
       "IMGL7721_ngwgda",
       "IMGL7803-2_tchn2m",
       "IMGL0904_qcfgko",
-      "IMGL0720_p9tm35"
+      "IMGL0720_p9tm35",
+      "633A4773_koghen",
+      "IMGL0058-2_fs8vii",
+      "IMGL0717_rz16j9",
+      "IMGL0899-2_aukoso"
     ],
     "orange": [
       "lighthouse_twilight",
       "japanese_pavilion_red",
       "torii_gate_twilight",
-      "kiyomizu_dera_pagoda_2"
+      "kiyomizu_dera_pagoda_2",
+      "kiyomizu_dera_pagoda_winter",
+      "kiyomizu_dera_pagoda_7",
+      "IMGL2919_wva2bb",
+      "IMGL3231_mradbm"
     ],
     "city": [
       "monorail_track_elevated",
@@ -163,17 +173,22 @@ const COVERS = {
       "tsutenkaku_dusk",
       "tsutenkaku_dusk_view",
       "osaka_ferris_wheel_sunset_2",
-      "osaka_namba_octopus_2"
+      "osaka_namba_octopus_2",
+      "633A4201-2_ccpn6k",
+      "633A4107_uu4baf",
+      "IMGL0023_jls22d"
     ],
     "blackwhite": [
       "v1767280805/IMGL1205_ekhgm3.jpg",
-      "osaka_castle_moat",
       "sensoji_temple_day",
       "mountain_temple_silhouette",
       "chureito_pagoda_mountain_fuji",
-      "IMGL2022_tpky3d",
       "633A8154_ggv7bg",
-      "IMGL6734-2_yjuhti"
+      "IMGL6734-2_yjuhti",
+      "IMGL1805_ylvhnc",
+      "IMGL1574-3_v9zama",
+      "IMGL5907_enbs3m",
+      "IMGL7697_ofxpom"
     ],
     "bynight": [
       "kyoto_night_lanterns",
@@ -181,18 +196,27 @@ const COVERS = {
       "kyoto_tower_night_2",
       "illuminated_building_night",
       "japanese_neon_signs_night",
-      "IMGL6302-2_owzop7"
+      "IMGL6302-2_owzop7",
+      "illuminated_street_scenes",
+      "diver_city_robot_night",
+      "IMGL6233_ty24q5",
+      "illuminated_japanese_lanterns"
     ],
     "people": [
       "IMGL1976_dpmdj0",
       "IMGL1717_olhddz",
       "IMGL2031_vstfhy",
-      "IMGL1805_ylvhnc"
+      "IMGL1805_ylvhnc",
+      "IMGL6026_djlq7e",
+      "IMGL1783_joijri",
+      "IMGL1628_u4vdqg"
     ],
     "buddha": [
       "IMGL4558-2_otc0nt",
       "IMGL7139-2_evavfp",
-      "IMGL1050_wtdpdc"
+      "IMGL1050_wtdpdc",
+      "kamakura_buddha_statue",
+      "633A2876-2_pw4zfk"
     ],
     "drawings": [
       "IMG_6974_kbmdgm",
@@ -205,13 +229,21 @@ const COVERS = {
       "IMGL9290_qkl7ms",
       "633A6188_fc5h7j",
       "IMGL7076_bvbf8d",
-      "633A5350_mnpc5c"
+      "633A5350_mnpc5c",
+      "IMGL6401_t0sgu3",
+      "IMGL6361-2_impjst",
+      "633A9737_htbmdo",
+      "633A5935-2_r1itex"
     ],
     "bleu": [
       "633A2581_tkrkwh",
       "633A2540_x5ybgf",
       "633A7171_phsgma",
-      "633A2633_nmlayg"
+      "633A2633_nmlayg",
+      "633A2647_da8bf9",
+      "633A2670_xtiqs1",
+      "633A2679_kg2d7p",
+      "IMGL3226_eyhiiz"
     ],
     "jaune": [
       "IMGL7142_lchheg",
@@ -219,7 +251,8 @@ const COVERS = {
       "IMGL7139_jdirjl",
       "633A8955_hiefub",
       "633A8544_mwwa8n",
-      "IMGL7145_ra40lh"
+      "IMGL7145_ra40lh",
+      "IMGL6711_rifu1c"
     ],
     "vert": [
       "633A9341-3",
@@ -229,9 +262,61 @@ const COVERS = {
       "633A8875-2_zzr88o",
       "633A8066_slrnfe",
       "633A5527",
-      "633A2812_g3fo2u"
+      "633A2812_g3fo2u",
+      "633A7197_urzwqh",
+      "633A8117_kwymyf"
+    ],
+    "vietnam-people": [
+      "vietnam/people/IMGL5723",
+      "vietnam/people/IMGL5979",
+      "vietnam/people/IMGL5556-4",
+      "vietnam/people/IMGL5964-4",
+      "vietnam/people/IMGL6058",
+      "vietnam/people/IMGL6122-2",
+      "vietnam/people/IMGL5156"
+    ],
+    "vietnam-bw": [
+      "vietnam/black-and-white/IMGL9551",
+      "vietnam/black-and-white/IMGL8587",
+      "vietnam/black-and-white/IMGL9735",
+      "vietnam/black-and-white/IMGL5887",
+      "vietnam/black-and-white/IMGL5228",
+      "vietnam/black-and-white/IMGL5290-2-2",
+      "vietnam/black-and-white/IMGL5303",
+      "vietnam/black-and-white/IMGL5218",
+      "vietnam/black-and-white/IMGL4976-4"
+    ],
+    "vietnam-nature": [
+      "vietnam/nature-monument/IMGL9735-2",
+      "vietnam/nature-monument/IMGL9741",
+      "vietnam/nature-monument/IMGL7555-2",
+      "vietnam/nature-monument/IMGL6948",
+      "vietnam/nature-monument/IMGL6927",
+      "vietnam/nature-monument/IMGL6048",
+      "vietnam/nature-monument/IMGL5691"
+    ],
+    "maiwai-color": [
+      "maiwai/couleur/IMGL0651",
+      "maiwai/couleur/IMGL1767",
+      "maiwai/couleur/IMGL0735",
+      "maiwai/couleur/IMGL06182",
+      "maiwai/couleur/IMGL0436-2",
+      "maiwai/couleur/IMGL0871",
+      "maiwai/couleur/IMGL1290-3",
+      "maiwai/couleur/IMGL1336",
+      "maiwai/couleur/IMGL1384"
+    ],
+    "maiwai-bw": [
+      "maiwai/black-and-white/IMGL0073",
+      "maiwai/black-and-white/IMGL0063",
+      "maiwai/black-and-white/IMGL0339",
+      "maiwai/black-and-white/IMGL0327",
+      "maiwai/black-and-white/IMGL1777",
+      "maiwai/black-and-white/IMGL1766-2",
+      "maiwai/black-and-white/IMGL0325"
     ]
   },
+  "pinned": {},
   "hidden": {
     "orange": [
       "kiyomizu_dera_pagoda_11",
@@ -254,11 +339,27 @@ const COVERS = {
       "travelers_temple_smile",
       "traveler_waterfront_clouds",
       "kyoto_pagoda_monochrome",
-      "street_art_night"
+      "street_art_night",
+      "IMGL1687-4_l5ql0l"
     ],
     "people": [
       "IMGL1262-2_vperob",
       "man_in_leather_jacket_outdoors"
+    ],
+    "buddha": [
+      "temple_statue_dusk",
+      "great_buddha_kamakura_3"
+    ],
+    "vietnam-people": [
+      "vietnam/people/IMGL5964-3"
+    ],
+    "vietnam-nature": [
+      "vietnam/nature-monument/IMGL7555",
+      "vietnam/nature-monument/IMGL6933"
+    ],
+    "maiwai-color": [
+      "maiwai/couleur/IMGL06512",
+      "maiwai/couleur/IMGL1290-2"
     ]
   }
 };

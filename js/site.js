@@ -34,6 +34,10 @@ const FESTIVAL = [
 ];
 // Rose : page conservée mais hors menu tant qu'elle n'a qu'une photo
 const EXTRA_SERIES = [{ key: "rose", name: "Pink", fr: "Rose", jp: "桃", href: "index-rose.html" }];
+// Vietnam et festival : la page de série n'en montre qu'une partie, tirée à chaque visite
+// (les photos « toujours affichées » de l'admin d'abord, puis le reste au hasard)
+const SERIES_MAX = 36;   // multiple de 6 : tombe juste avec le rythme 1-2-3 de la grille
+[...VIETNAM, ...FESTIVAL].forEach((s) => { s.max = SERIES_MAX; });
 const ALL_SERIES = [...SERIES, ...COLORS, ...EXTRA_SERIES, ...VIETNAM, ...FESTIVAL];
 // groupes dans lesquels « Série suivante » tourne en boucle
 const GROUPS = [SERIES, COLORS, VIETNAM, FESTIVAL];
@@ -109,8 +113,13 @@ function seededShuffle(list, seed) {
   return arr;
 }
 // reshuffle = true : nouveau tirage (page de série) ; sinon on reprend le tirage en cours
-function seriesList(key, reshuffle = false) {
-  const list = unique(photos[key] || []);
+// Les photos « toujours affichées » (covers.js → pinned) passent en tête, mélangées entre
+// elles, puis le reste mélangé ; une série avec un maximum (s.max) est coupée ensuite.
+// keep : photo à garder même si le tirage l'a coupée (visionneuse ouverte depuis l'accueil)
+function seriesList(key, reshuffle = false, keep = null) {
+  const all = unique(photos[key] || []);
+  const pinnedIds = (covers().pinned || {})[key] || [];
+  const isPinned = (e) => pinnedIds.includes(resolveId(e));
   let seed = 0;
   try {
     seed = Number(sessionStorage.getItem(`v2-order-${key}`)) || 0;
@@ -119,7 +128,15 @@ function seriesList(key, reshuffle = false) {
       sessionStorage.setItem(`v2-order-${key}`, seed);
     }
   } catch (e) {}
-  return seed ? seededShuffle(list, seed) : list;
+  const shuffle = (list, salt) => (seed ? seededShuffle(list, seed + salt) : list);
+  let list = [...shuffle(all.filter(isPinned), 1), ...shuffle(all.filter((e) => !isPinned(e)), 2)];
+  const max = (findSeries(key) || {}).max;
+  if (max && list.length > max) {
+    const kept = all.find((e) => resolveId(e) === keep);
+    list = list.slice(0, max);
+    if (kept && !list.includes(kept)) list[max - 1] = kept;
+  }
+  return list;
 }
 
 // ─── PHOTOS CHOISIES (js/covers.js, chargé seulement par les pages qui en ont besoin) ──

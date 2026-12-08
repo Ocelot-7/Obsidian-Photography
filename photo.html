@@ -45,7 +45,7 @@ const indexIn = (key) => (photos[key] || []).findIndex((entry) => resolveId(entr
 let key = params.get("cat");
 if (!key || indexIn(key) === -1) key = Object.keys(photos).find((k) => indexIn(k) !== -1);
 // même ordre mélangé que la page de série d'où l'on vient
-const list = key ? seriesList(key) : [];
+const list = key ? seriesList(key, false, wanted) : [];
 let index = list.findIndex((entry) => resolveId(entry) === wanted);
 const series = findSeries(key);
 

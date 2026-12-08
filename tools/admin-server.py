@@ -20,13 +20,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COVERS_FILE = os.path.join(ROOT, "js", "covers.js")
 BACKUP_DIR = os.path.join(ROOT, "tools", "backups")
 PHOTO_ID = re.compile(r"^[\w./-]{1,150}$")
-SERIES_KEY = re.compile(r"^[a-z]{1,30}$")
+SERIES_KEY = re.compile(r"^[a-z][a-z-]{0,29}$")   # ex. nippon, vietnam-people
 HEADER = """// Photos choisies à la main par Thomas (identifiants Cloudinary, comme dans photos.js).
 // Fichier écrit par la page admin.html — on peut aussi le modifier à la main.
 // Tant qu'une liste est vide ou absente, le site tire au hasard.
 //   home      : diaporama plein écran de l'accueil, dans cet ordre
 //   selection : photos de la section « Selection » de l'accueil, dans cet ordre
 //   series    : couvertures par série (l'aperçu de la série en tire une au hasard)
+//   pinned    : photos toujours affichées, par série (en haut de la page de série
+//               et toujours dans la rangée de miniatures de l'accueil)
 //   hidden    : photos masquées, par série (elles restent dans photos.js)
 
 """
@@ -86,6 +88,7 @@ class Handler(SimpleHTTPRequestHandler):
                 "home": clean_ids(data.get("home")),
                 "selection": clean_ids(data.get("selection")),
                 "series": clean_groups(data.get("series")),
+                "pinned": clean_groups(data.get("pinned")),
                 "hidden": clean_groups(data.get("hidden")),
             }
         except (ValueError, AttributeError) as error:

@@ -38,6 +38,9 @@
 
 .chosen { display: flex; flex-wrap: wrap; gap: 10px; min-height: 96px; padding: 12px; border: 1px dashed var(--line); border-radius: var(--radius); margin-bottom: 12px; align-items: center; }
 .chosen .empty { color: var(--muted); font-style: italic; padding: 0 8px; }
+.modes { display: flex; gap: 8px; margin: 0 0 18px; }
+.modes button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; }
+.modes button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .chosen button { position: relative; width: 104px; height: 72px; border-radius: 8px; overflow: hidden; }
 .chosen img, .tile img { width: 100%; height: 100%; object-fit: cover; }
 .chosen button::after { content: "×"; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; font-size: 26px; opacity: 0; transition: opacity .15s; }
@@ -99,9 +102,13 @@ const state = {
   home: [...(covers().home || [])],
   selection: [...(covers().selection || [])],
   series: Object.fromEntries(Object.entries(covers().series || {}).map(([k, ids]) => [k, [...ids]])),
+  pinned: Object.fromEntries(Object.entries(covers().pinned || {}).map(([k, ids]) => [k, [...ids]])),
   hidden: Object.fromEntries(Object.entries(covers().hidden || {}).map(([k, ids]) => [k, [...ids]])),
 };
 const hiddenIn = (key) => state.hidden[key] || [];
+// pour une série, deux choix : ses couvertures, ou ses photos toujours affichées
+let seriesMode = "series";   // "series" (couvertures) ou "pinned"
+const PIN_HINT = "Les photos toujours affichées : elles passent en haut de la page de la série (dans un ordre mélangé entre elles, le reste suit au hasard) et apparaissent toujours dans la rangée de 10 miniatures de l'accueil, complétée au hasard. Au-delà de 10, la rangée en tire 10 parmi elles.";
 
 // toutes les photos du site, regroupées par série (pour l'accueil, on choisit parmi tout)
 // (sans les photos masquées de chaque série)
@@ -123,8 +130,8 @@ const TARGETS = [
     group: SERIES.includes(s) ? "Couvertures des séries" : s.place ? `Couvertures — ${s.place.fr || s.place.name}` : "Couvertures des couleurs",
     label: `${s.name} ${s.jp}`,
     hint: "Les photos de couverture de cette série. Si tu en choisis plusieurs, le site en affiche une au hasard à chaque visite. La croix dans le coin d'une photo la masque du site (doublon, photo en trop) ; elle reste ici, grisée, et la flèche la remet.",
-    get: () => state.series[s.key] || [],
-    set: (ids) => { if (ids.length) state.series[s.key] = ids; else delete state.series[s.key]; },
+    get: () => state[seriesMode][s.key] || [],
+    set: (ids) => { if (ids.length) state[seriesMode][s.key] = ids; else delete state[seriesMode][s.key]; },
     groups: () => [{ title: "", entries: unique(photos[s.key] || []) }],
   })),
 ];
@@ -195,7 +202,10 @@ function sizeTag(entry) {
 function renderPane() {
   pane.innerHTML = `
     <h1>${current.group === "Accueil" ? "Accueil — " : ""}${current.label}</h1>
-    <p class="hint">Clique sur une photo pour la choisir, reclique pour l'enlever. ${current.hint} Tout s'enregistre tout seul à chaque clic.</p>
+    ${current.series ? `<div class="modes label">
+      <button data-mode="series" aria-pressed="${seriesMode === "series"}">Couvertures <span class="n" data-count="series"></span></button>
+      <button data-mode="pinned" aria-pressed="${seriesMode === "pinned"}">Toujours affichées <span class="n" data-count="pinned"></span></button></div>` : ""}
+    <p class="hint">Clique sur une photo pour la choisir, reclique pour l'enlever. ${current.series && seriesMode === "pinned" ? PIN_HINT : current.hint} Tout s'enregistre tout seul à chaque clic.</p>
     <div class="chosen" id="chosen"></div>
     <div class="actions label"><button id="clear">Tout enlever</button></div>
     <p class="hidden-count label" id="hidden-count"></p>
@@ -225,6 +235,10 @@ function refresh() {
       hide.title = off ? "Remettre sur le site" : "Masquer du site";
     }
   });
+  pane.querySelectorAll("[data-count]").forEach((el) => {
+    const n = (state[el.dataset.count][current.series] || []).length;
+    el.textContent = n ? `· ${n}` : "";
+  });
   const hiddenCount = current.series ? hiddenIn(current.series).length : 0;
   document.getElementById("hidden-count").textContent =
     hiddenCount ? `${hiddenCount} photo${hiddenCount > 1 ? "s" : ""} masquée${hiddenCount > 1 ? "s" : ""} du site` : "";
@@ -232,6 +246,12 @@ function refresh() {
 }
 
 pane.addEventListener("click", (e) => {
+  const mode = e.target.closest("[data-mode]");
+  if (mode) {
+    seriesMode = mode.dataset.mode;
+    renderPane();
+    return;
+  }
   if (e.target.closest("#clear")) {
     if (!current.get().length) return;
     current.set([]);
@@ -245,7 +265,11 @@ pane.addEventListener("click", (e) => {
       if (rest.length) state.hidden[key] = rest; else delete state.hidden[key];
     } else {
       state.hidden[key] = [...hidden, id];
-      current.set(current.get().filter((x) => x !== id));   // une photo masquée ne peut pas rester en couverture
+      // une photo masquée ne peut rester ni en couverture ni parmi les photos toujours affichées
+      for (const kind of ["series", "pinned"]) {
+        const rest = (state[kind][key] || []).filter((x) => x !== id);
+        if (rest.length) state[kind][key] = rest; else delete state[kind][key];
+      }
     }
   } else {
     const button = e.target.closest("[data-id]");
